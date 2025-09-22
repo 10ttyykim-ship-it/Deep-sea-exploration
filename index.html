@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>심해 탐험 시뮬레이터</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse at bottom, #0d1b2a, #000);
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    canvas {
+      display: block;
+    }
+    #infoBox {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,50,0.9);
+      padding: 20px;
+      border-radius: 10px;
+      display: none;
+      z-index: 10;
+      max-width: 300px;
+      text-align: center;
+    }
+    #infoBox h2 {
+      margin: 0 0 10px 0;
+    }
+    #infoBox button {
+      margin-top: 15px;
+      padding: 5px 15px;
+      background: #1d3557;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #infoBox button:hover {
+      background: #457b9d;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="infoBox">
+    <h2 id="creatureName"></h2>
+    <p id="creatureDesc"></p>
+    <button onclick="closeInfo()">닫기</button>
+  </div>
+
+  <audio id="bgm" loop autoplay>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_16b4a1d8d4.mp3?filename=deep-sea-ambience-110040.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const submarine = {x: canvas.width/2, y: canvas.height/2, size: 30, speed: 4};
+
+    const creatures = [
+      {name: "해파리", desc: "투명한 몸으로 빛을 내는 심해 생물"},
+      {name: "아귀", desc: "입 앞의 발광 기관으로 먹이를 유인한다"},
+      {name: "대왕오징어", desc: "심해의 거대한 포식자"},
+      {name: "플랑크톤", desc: "심해 생태계의 기본 먹이원"},
+      {name: "바다벌레", desc: "심해 퇴적물 속에 사는 작은 생물"},
+      {name: "심해 게", desc: "강한 껍질로 압력을 견디며 살아간다"},
+      {name: "투명어", desc: "몸이 투명해 적에게 잘 보이지 않는다"},
+      {name: "앵무조개", desc: "고대부터 살아온 살아있는 화석"},
+      {name: "심해 새우", desc: "붉은색 몸으로 심해에서 살아간다"},
+      {name: "바다악마", desc: "넓은 지느러미를 가진 심해 어류"}
+    ];
+
+    let entityList = [];
+    function spawnCreatures() {
+      entityList = [];
+      for (let i=0; i<creatures.length; i++) {
+        let x = Math.random() * canvas.width;
+        let y = Math.random() * canvas.height;
+        entityList.push({x: x, y: y, size: 20+Math.random()*20, ...creatures[i]});
+      }
+    }
+    spawnCreatures();
+
+    function drawSubmarine() {
+      ctx.fillStyle = "yellow";
+      ctx.beginPath();
+      ctx.arc(submarine.x, submarine.y, submarine.size, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    function drawCreatures() {
+      ctx.fillStyle = "lightblue";
+      entityList.forEach(e => {
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.size, 0, Math.PI*2);
+        ctx.fill();
+      });
+    }
+
+    function update() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      drawSubmarine();
+      drawCreatures();
+      requestAnimationFrame(update);
+    }
+    update();
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp") submarine.y -= submarine.speed;
+      if (e.key === "ArrowDown") submarine.y += submarine.speed;
+      if (e.key === "ArrowLeft") submarine.x -= submarine.speed;
+      if (e.key === "ArrowRight") submarine.x += submarine.speed;
+    });
+
+    canvas.addEventListener("click", (e) => {
+      const clickX = e.clientX;
+      const clickY = e.clientY;
+      entityList.forEach(creature => {
+        let dx = clickX - creature.x;
+        let dy = clickY - creature.y;
+        let dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < creature.size) {
+          showInfo(creature);
+        }
+      });
+    });
+
+    function showInfo(creature) {
+      document.getElementById("creatureName").innerText = creature.name;
+      document.getElementById("creatureDesc").innerText = creature.desc;
+      document.getElementById("infoBox").style.display = "block";
+    }
+
+    function closeInfo() {
+      document.getElementById("infoBox").style.display = "none";
+    }
+  </script>
+</body>
+</html>
